@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { getTrip, isBookable, type OfferIcon, type Trip, type TripDetail, type TripRoom } from "../data/trips";
 import { COMPANY, GUARANTEES, SAFETY_URL } from "../data/company";
 import { FaqGroups, Footer, Nav } from "./TestPage1";
+import { ConfirmedStamp } from "../components/ConfirmedStamp";
 import { trackCtaClick, trackInquiryClick, useTripTracking, withUtm, type InquiryLocation } from "../analytics/tripTracking";
 import "../styles/test-home.css";
 import "../styles/test-home3.css";
@@ -191,10 +192,11 @@ export function TestTripDetail() {
       <Nav solid />
       <div className="th-container td-page">
         {detail.cover ? (
-          <TripCover cover={detail.cover} />
+          <TripCover cover={detail.cover} confirmed={trip.departureConfirmed} />
         ) : (
           <div className={detail.hero.banner ? "td-hero td-hero--banner" : "td-hero"}>
             <img src={detail.hero.src} alt={`${trip.name} 대표 이미지`} />
+            {trip.departureConfirmed && <ConfirmedStamp className="lc-stamp--cover" />}
           </div>
         )}
 
@@ -343,7 +345,7 @@ export function TestTripDetail() {
 /* ---------------------------------------------------------------- */
 const COVER_INTERVAL = 5000;
 
-function TripCover({ cover }: { cover: NonNullable<TripDetail["cover"]> }) {
+function TripCover({ cover, confirmed }: { cover: NonNullable<TripDetail["cover"]>; confirmed?: boolean }) {
   const [active, setActive] = useState(0);
   const video = cover.video;
 
@@ -379,6 +381,7 @@ function TripCover({ cover }: { cover: NonNullable<TripDetail["cover"]> }) {
         </h1>
         <p className="td-cover__sub">{cover.sub}</p>
       </div>
+      {confirmed && <ConfirmedStamp className="lc-stamp--cover" />}
     </div>
   );
 }

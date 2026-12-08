@@ -2,6 +2,7 @@ import { useEffect, useState, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
 import { COMPANY, FTC_BIZ_URL, LEGAL_DOCS } from "../data/company";
 import { FAQ_GROUPS } from "../data/faq";
+import { ConfirmedStamp } from "../components/ConfirmedStamp";
 import "../styles/test-home.css";
 import "../styles/test-home3.css";
 import "../styles/test-page1.css";
@@ -38,6 +39,8 @@ type TripCard = {
   priceNote?: string;
   img: string;
   to?: string;
+  /** 출발 확정 — 사진 위에 "출발 확정" 도장 */
+  confirmed?: boolean;
 };
 
 const TRIP_CARDS: TripCard[] = [
@@ -51,6 +54,7 @@ const TRIP_CARDS: TripCard[] = [
     priceNote: "정가 99만 원, 항공권 별도",
     img: "/images/poster-danang-1.webp",
     to: "/trips/danang",
+    confirmed: true,
   },
   {
     id: "hakone",
@@ -302,6 +306,7 @@ function TripCardView({ trip }: { trip: TripCard }) {
         <span className={`p1-badge ${open ? "p1-badge--open" : "p1-badge--coming"}`}>
           {open ? "모집 중" : "준비 중"}
         </span>
+        {trip.confirmed && <ConfirmedStamp className="lc-stamp--card" />}
       </div>
     </>
   );

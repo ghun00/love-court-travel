@@ -107,6 +107,8 @@ export interface Trip {
   analyticsId?: string;
   /** 문의 링크 — 있으면 상세 FAQ 아래와 모바일 하단 바에 "궁금한 점 물어보기" 버튼 노출 */
   inquiryUrl?: string;
+  /** 출발 확정 — true면 상세 대표 영역에 "출발 확정" 도장 노출 (홈 카드는 TestPage1의 TRIP_CARDS에서 따로 지정) */
+  departureConfirmed?: boolean;
 }
 
 
@@ -230,6 +232,7 @@ export const TRIPS: Trip[] = [
     priceBadge: "1기 한정 할인",
     analyticsId: "danang-1",
     inquiryUrl: INSTAGRAM_DM_URL,
+    departureConfirmed: true,
     detail: {
       hero: { src: "/images/detail-danang-hero.webp", banner: true },
       cover: {

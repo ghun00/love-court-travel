@@ -387,3 +387,52 @@
     transition: none;
   }
 }
+
+/* ---------- 출발 확정 도장 (ConfirmedStamp) — 홈 카드·상세 대표 영역 ---------- */
+.lc-stamp {
+  position: absolute;
+  z-index: 3;
+  display: block;
+  width: 88px;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 4px 12px rgba(23, 24, 26, 0.25));
+  pointer-events: none;
+  animation: lc-stamp-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) 0.3s both;
+}
+.lc-stamp svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lc-stamp__bg {
+  fill: #fd4a01;
+}
+.lc-stamp__main {
+  fill: #fff;
+  font-family: "Vitro Core", "Pretendard", sans-serif;
+  font-size: 30px;
+  font-weight: 400;
+  text-anchor: middle;
+}
+@keyframes lc-stamp-in {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lc-stamp {
+    animation: none;
+  }
+}
+/* 홈 트립 카드 — 사진 오른쪽 위 (왼쪽 위는 "모집 중" 배지) */
+.lc-stamp--card {
+  top: 12px;
+  right: 12px;
+  width: clamp(84px, 8vw, 104px);
+}

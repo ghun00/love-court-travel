@@ -16,6 +16,7 @@
 
 /* ---------- 대표 이미지 (가로형) ---------- */
 .td-hero {
+  position: relative;
   overflow: hidden;
   border-radius: 16px;
   aspect-ratio: 4 / 3;
@@ -1145,4 +1146,11 @@
   .td-dim {
     transition: none;
   }
+}
+
+/* ---------- 출발 확정 도장 — 대표 영역 오른쪽 위 ---------- */
+.lc-stamp--cover {
+  top: clamp(14px, 3vw, 32px);
+  right: clamp(14px, 3vw, 32px);
+  width: clamp(92px, 11vw, 136px);
 }
