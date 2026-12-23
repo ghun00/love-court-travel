@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
-import { getTrip, isBookable, type OfferIcon, type Trip, type TripDetail, type TripRoom } from "../data/trips";
+import { getPricing, getTrip, isBookable, type OfferIcon, type Trip, type TripDetail, type TripRoom } from "../data/trips";
 import { COMPANY, GUARANTEES, SAFETY_URL } from "../data/company";
 import { FaqGroups, Footer, Nav } from "./TestPage1";
 import { ConfirmedStamp } from "../components/ConfirmedStamp";
+import { useNow } from "../hooks/useNow";
 import { trackCtaClick, trackInquiryClick, useTripTracking, withUtm, type InquiryLocation } from "../analytics/tripTracking";
 import "../styles/test-home.css";
 import "../styles/test-home3.css";
@@ -82,7 +83,7 @@ const REEL_FILES = import.meta.glob("../assets/reels/*/*.{mp4,webm,jpg,jpeg,png,
 }) as Record<string, string>;
 
 function reelsFor(trip: Trip): Reel[] {
-  const dir = `../assets/reels/${trip.id}/`;
+  const dir = `../assets/reels/${trip.reelsId ?? trip.id}/`;
   const files = Object.keys(REEL_FILES).filter((k) => k.startsWith(dir));
   const base = (k: string) => k.slice(dir.length).replace(/\.[^.]+$/, "");
   const videos = files.filter((k) => /\.(mp4|webm)$/i.test(k)).sort();
@@ -139,7 +140,10 @@ function PriceTag({ room, badge }: { room: TripRoom; badge?: string }) {
 export function TestTripDetail() {
   const { id = "" } = useParams();
   const trip = getTrip(id);
-  const rooms = trip?.rooms;
+  // 기간 한정 할인(saleEndsOn)이 지나면 정가·배지 없음으로 자동 전환
+  const now = useNow();
+  const pricing = trip ? getPricing(trip, now) : undefined;
+  const rooms = pricing?.rooms;
 
   // GA4 스크롤 깊이 · 섹션 도달 · FAQ 열기 (analyticsId가 있는 트립만)
   useTripTracking(trip?.analyticsId);
@@ -217,8 +221,9 @@ export function TestTripDetail() {
           <BookingCard
             key={trip.id}
             rooms={rooms}
-            badge={trip.priceBadge}
+            badge={pricing?.badge}
             applyUrl={detail.applyUrl}
+            minParticipants={trip.minParticipants ?? 6}
             analyticsId={trip.analyticsId}
             deposit={trip.depositAmount ?? 0}
             open={sheetOpen}
@@ -310,7 +315,7 @@ export function TestTripDetail() {
             </Section>
 
             <Section id="terms" title="예약 안내" track="terms">
-              <TripNotice trip={trip} />
+              <TripNotice trip={trip} totalPrice={pricing?.totalPrice ?? trip.totalPrice} />
             </Section>
           </main>
         </div>
@@ -617,9 +622,11 @@ function InquiryButton({ url, analyticsId, location }: {
 /* ---------------------------------------------------------------- */
 /* 예약 카드 — 클투식 옵션 버튼. 총액 대신 "지금 결제 금액(예약금)"을 전면에 */
 /* ---------------------------------------------------------------- */
-function BookingCard({ rooms, badge, applyUrl, analyticsId, deposit, open, onClose }: {
+function BookingCard({ rooms, badge, applyUrl, minParticipants, analyticsId, deposit, open, onClose }: {
   rooms: TripRoom[];
   badge?: string;
+  /** 최저 출발인원 */
+  minParticipants: number;
   /** 결제 페이지 — 없으면 신청 버튼 잠금 (오픈 예정) */
   applyUrl?: string;
   /** GA4 trip 값 — 있으면 결제 이동 시 cta_click 전송 */
@@ -695,7 +702,7 @@ function BookingCard({ rooms, badge, applyUrl, analyticsId, deposit, open, onClo
           <span>예약금</span>
           <span>{won(deposit)}</span>
         </div>
-        <p className="td-book__fine">※ 최소 인원 6명이 모이지 않으면 예약금은 100% 환불됩니다.</p>
+        <p className="td-book__fine">※ 최소 인원 {minParticipants}명이 모이지 않으면 예약금은 100% 환불됩니다.</p>
 
         <label className="td-agree">
           <input type="checkbox" checked={agreed} onChange={(e) => {
@@ -742,7 +749,7 @@ function BookingCard({ rooms, badge, applyUrl, analyticsId, deposit, open, onClo
 /* ---------------------------------------------------------------- */
 /* 예약 안내 — 관광진흥법 시행규칙 제21조 기획여행 광고 표시사항              */
 /* ---------------------------------------------------------------- */
-function TripNotice({ trip }: { trip: Trip }) {
+function TripNotice({ trip, totalPrice }: { trip: Trip; totalPrice: string }) {
   const g = GUARANTEES.planned;
   const rows: [string, ReactNode][] = [
     ["여행사", `${COMPANY.name} (${COMPANY.brand}) · ${COMPANY.address}`],
@@ -753,10 +760,10 @@ function TripNotice({ trip }: { trip: Trip }) {
       </>,
     ],
     ["여행일정·주요 여행지", `${trip.dates} ${trip.duration} · ${trip.destination} (상세 일정은 상세 설명 참고)`],
-    ["여행경비", `${trip.totalPrice} · 1인 기준, 2인 1실`],
+    ["여행경비", `${totalPrice} · 1인 기준, 2인 1실`],
     ["포함 내역", trip.detail?.includedSummary ?? ""],
     ["불포함 내역", `${trip.excluded.join(", ")}, 일정표에 없는 식사`],
-    ["최저 출발인원", "6명 (여행 개시 21일 전 판단, 미달 시 전액 환불)"],
+    ["최저 출발인원", `${trip.minParticipants ?? 6}명 (여행 개시 21일 전 판단, 미달 시 전액 환불)`],
     [
       "일정 변경",
       "일정을 변경해야 할 때는 해당 일정 시작 전 변경 내용과 비용을 알리고 여행자의 서면(카카오톡·문자 포함) 동의를 받습니다. 긴급한 경우 사후에 설명합니다.",
