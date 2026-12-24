@@ -311,8 +311,8 @@ export const TRIPS: Trip[] = [
     capacity: 8,
     spotsLeft: 8,
     deposit: "30만 원",
-    totalPrice: "89만 원 (슈퍼 얼리버드 1월 13일까지, 정가 99만 원 · 1인 1실 +25만 원 · 항공권 제외)",
-    totalPriceAfterSale: "99만 원 (1인 1실 +25만 원 · 항공권 제외)",
+    totalPrice: "89만 원 (슈퍼 얼리버드 1월 13일까지, 정가 99만 원 · 항공권 제외)",
+    totalPriceAfterSale: "99만 원 (항공권 제외)",
     heroImage: "poster-danang-2.webp",
     summary:
       "다낭 논느억 해변의 5성급 퓨전 리조트 2박, 현지 코치 레슨과 소셜 테니스, 전 일정 스냅 작가 동행. 혼자 오라고 만든 4~8명의 테니스 여행.",
@@ -320,11 +320,7 @@ export const TRIPS: Trip[] = [
     included: [],
     excluded: ["왕복 항공권", "여행자 보험", "개인 경비(스파 등)"],
     refundPolicy: [],
-    // 1인 1실 = 2인 1실 + 25만 원 (할인 마감 후에도 차액 유지)
-    rooms: [
-      { id: "twin", label: "2인 1실", price: 890_000, listPrice: 990_000 },
-      { id: "single", label: "1인 1실", price: 1_140_000, listPrice: 1_240_000 },
-    ],
+    rooms: [{ id: "twin", label: "2인 1실", price: 890_000, listPrice: 990_000 }],
     depositAmount: 300_000,
     priceBadge: "슈퍼 얼리버드 ~1월 13일",
     saleEndsOn: "2027-01-13",
