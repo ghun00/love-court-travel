@@ -1,7 +1,7 @@
 import { INSTAGRAM_URL } from "../config";
 import { COMPANY, LEGAL_DOCS } from "../data/company";
 import { FAQ_GROUPS } from "../data/faq";
-import { getTrip, isBookable, type Trip } from "../data/trips";
+import { getPricing, getTrip, isBookable, type Trip } from "../data/trips";
 
 export const SITE_URL = "https://love-court.kr";
 export const SITE_NAME = "러브코트";
@@ -26,6 +26,12 @@ const TRIP_SEO: Record<string, { title: string; image: string; startDate?: strin
     image: "/og/og-hakone.jpg",
     startDate: "2026-11-07",
     endDate: "2026-11-09",
+  },
+  "danang-2": {
+    title: "다낭 테니스 여행 2기 2박 3일 (2.13–15) | 러브코트",
+    image: "/images/poster-danang-2.webp",
+    startDate: "2027-02-13",
+    endDate: "2027-02-15",
   },
   danang: {
     title: "다낭 테니스 여행 2박 3일 (1.23–25) | 러브코트",
@@ -91,9 +97,11 @@ function homeSeo(): Seo {
 function tripSeo(trip: Trip): Seo {
   const meta = TRIP_SEO[trip.id];
   const url = abs(`/trips/${trip.id}`);
-  const prices = (trip.rooms ?? []).filter((r) => !r.disabled).map((r) => r.price);
+  // 프리렌더 시각 기준 — 할인 마감(saleEndsOn) 후 재배포하면 정가로 반영
+  const { rooms, totalPrice } = getPricing(trip, Date.now());
+  const prices = rooms.filter((r) => !r.disabled).map((r) => r.price);
   const lowPrice = prices.length ? Math.min(...prices) : undefined;
-  const description = [trip.summary, trip.totalPrice && `${trip.totalPrice}.`].filter(Boolean).join(" ");
+  const description = [trip.summary, totalPrice && `${totalPrice}.`].filter(Boolean).join(" ");
 
   return {
     title: meta?.title ?? `${trip.name} | ${SITE_NAME}`,

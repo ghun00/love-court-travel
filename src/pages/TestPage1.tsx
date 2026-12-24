@@ -57,6 +57,17 @@ const TRIP_CARDS: TripCard[] = [
     confirmed: true,
   },
   {
+    id: "danang-2",
+    status: "open",
+    place: "베트남 다낭",
+    name: "다낭 테니스 트립 2기",
+    dates: "2027.02.13 – 15 (2박 3일)",
+    price: "슈퍼 얼리버드 89만 원 (~1월 13일)",
+    priceNote: "정가 99만 원, 항공권 별도",
+    img: "/images/poster-danang-2.webp",
+    to: "/trips/danang-2",
+  },
+  {
     id: "hakone",
     status: "coming",
     place: "일본 하코네",

@@ -101,6 +101,17 @@ export interface Trip {
   depositAmount?: number;
   /** 할인 표기 라벨 — rooms[].listPrice가 있을 때 금액 옆에 노출 (예: "1기 한정 할인") */
   priceBadge?: string;
+  /**
+   * 기간 한정 할인 마감일 (KST, YYYY-MM-DD) — 그날 23:59까지 rooms[].price(할인가),
+   * 지나면 자동으로 listPrice(정가)로 바뀌고 priceBadge도 숨김 (getPricing 참고)
+   */
+  saleEndsOn?: string;
+  /** 할인 마감 후 총액 표기 — saleEndsOn과 함께 사용 */
+  totalPriceAfterSale?: string;
+  /** 최저 출발인원 — 없으면 6명 */
+  minParticipants?: number;
+  /** 세로 영상 폴더(src/assets/reels/<id>/)를 다른 트립과 함께 쓸 때 — 없으면 trip.id */
+  reelsId?: string;
   /** 상세 페이지 콘텐츠 — 없으면 상세는 "준비 중" */
   detail?: TripDetail;
   /** GA4 추적용 트립 값 (예: "danang-1") — 있으면 상세 페이지 이벤트 추적이 켜짐 (src/analytics/tripTracking.ts) */
@@ -291,6 +302,95 @@ export const TRIPS: Trip[] = [
     },
   },
   {
+    id: "danang-2",
+    status: "open",
+    name: "다낭 테니스 트립 2기",
+    destination: "베트남 다낭",
+    duration: "2박 3일",
+    dates: "2027.02.13 – 15",
+    capacity: 8,
+    spotsLeft: 8,
+    deposit: "30만 원",
+    totalPrice: "89만 원 (슈퍼 얼리버드 1월 13일까지, 정가 99만 원 · 1인 1실 +25만 원 · 항공권 제외)",
+    totalPriceAfterSale: "99만 원 (1인 1실 +25만 원 · 항공권 제외)",
+    heroImage: "poster-danang-2.webp",
+    summary:
+      "다낭 논느억 해변의 5성급 퓨전 리조트 2박, 현지 코치 레슨과 소셜 테니스, 전 일정 스냅 작가 동행. 혼자 오라고 만든 4~8명의 테니스 여행.",
+    days: [],
+    included: [],
+    excluded: ["왕복 항공권", "여행자 보험", "개인 경비(스파 등)"],
+    refundPolicy: [],
+    // 1인 1실 = 2인 1실 + 25만 원 (할인 마감 후에도 차액 유지)
+    rooms: [
+      { id: "twin", label: "2인 1실", price: 890_000, listPrice: 990_000 },
+      { id: "single", label: "1인 1실", price: 1_140_000, listPrice: 1_240_000 },
+    ],
+    depositAmount: 300_000,
+    priceBadge: "슈퍼 얼리버드 ~1월 13일",
+    saleEndsOn: "2027-01-13",
+    minParticipants: 4,
+    reelsId: "danang",
+    analyticsId: "danang-2",
+    inquiryUrl: INSTAGRAM_DM_URL,
+    detail: {
+      hero: { src: "/images/poster-danang-2.webp" },
+      cover: {
+        slides: ["/images/detail-danang-cover-1.webp", "/images/detail-danang-cover-2.webp"],
+        eyebrow: "Vietnam, Danang",
+        title: ["베트남, 다낭", "테니스 트립 2기"],
+        sub: "2027년 2월 13일 - 15일 | 2박 3일",
+        video: {
+          src: "/videos/danang-hero.mp4",
+          srcMobile: "/videos/danang-hero-mo.mp4",
+          poster: "/videos/danang-hero-poster.webp",
+          posterMobile: "/videos/danang-hero-poster-mo.webp",
+        },
+      },
+      images: [
+        { src: "/images/detail-danang2-1.webp", w: 1000, h: 2703 },
+        { src: "/images/detail-danang2-2.webp", w: 1000, h: 5352 },
+        { src: "/images/detail-danang2-3.webp", w: 1000, h: 4857 },
+        { src: "/images/detail-danang2-4.webp", w: 1000, h: 3365 },
+        { src: "/images/detail-danang2-5.webp", w: 1000, h: 5389 },
+        { src: "/images/detail-danang2-6.webp", w: 1000, h: 3234 },
+        { src: "/images/detail-danang2-7.webp", w: 1000, h: 2754 },
+        { src: "/images/detail-danang2-8.webp", w: 1000, h: 3361 },
+        { src: "/images/detail-danang2-9.webp", w: 1000, h: 4469 },
+        { src: "/images/detail-danang2-10.webp", w: 1000, h: 2432 },
+        { src: "/images/detail-danang2-11.webp", w: 1000, h: 11032 },
+      ],
+      offers: [
+        { icon: "bus", text: "공항 픽업·샌딩 차량" },
+        { icon: "hotel", text: "5성급 퓨전 리조트 2박", sub: "조식 포함" },
+        { icon: "coach", em: "현지 코치 레슨" },
+        { icon: "court", em: "테니스 10시간" },
+        { icon: "pool", em: "수영장 및 사우나 무제한" },
+        { icon: "drink", text: "웰컴 디너 + ", em: "음료 무제한" },
+        { icon: "dinner", text: "피날레 디너 + ", em: "음료 무제한" },
+        { icon: "camera", em: "전문 작가의 스냅 촬영" },
+        { icon: "host", text: "전담 투어 리더 동행" },
+      ],
+      info: [
+        ["여행 일정", "2027.02.13 (토) – 15 (월) 2박 3일"],
+        ["여행 도시", "베트남 다낭"],
+        ["숙소", "Fusion Resort Da Nang (5성급) · 트윈 베드 스위트룸"],
+        ["집결 장소", "다낭 국제공항 Star Cafe 앞"],
+        ["집결 시간", "오후 2시까지 (오후 1시 15분 이전 도착편 권장)"],
+        ["참가 인원", "최소 4명 ~ 최대 8명 선착순 모집"],
+        ["참가 나이", "무관"],
+        [
+          "참가 레벨",
+          "랠리를 이어 갈 수 있고, 가벼운 친선 경기를 진행할 수 있는 정도의 실력",
+          "※ 비슷한 실력끼리 즐길 수 있도록 실력에 따라 레슨 그룹과 파트너가 정해질 수 있어요.",
+        ],
+        ["항공권", "불포함 (개별 구매)"],
+      ],
+      includedSummary:
+        "공항 픽업·샌딩 차량, 5성급 리조트 숙박 2박(조식 포함), 현지 코치 레슨, 테니스 10시간(코트 이용 포함), 수영장·사우나 이용, 웰컴 디너·피날레 디너(음료 무제한), 스냅 촬영, 투어 리더 동행",
+      applyUrl: "https://www.groble.im/products/v9rQHN",
+    },
+  },
+  {
     id: "japan",
     status: "coming",
     name: "일본 테니스 트립",
@@ -335,6 +435,28 @@ export function getTrip(id: string): Trip | undefined {
 /** 상세 페이지에서 예약까지 가능한 트립 — 상세 노출·sitemap·프리렌더 기준 */
 export function isBookable(trip: Trip): boolean {
   return trip.status === "open" && !!trip.rooms?.length && !!trip.detail;
+}
+
+/** 할인 마감 시각 (KST 그날 23:59:59.999) */
+function saleEndsAt(trip: Trip): number | undefined {
+  return trip.saleEndsOn ? Date.parse(`${trip.saleEndsOn}T23:59:59.999+09:00`) : undefined;
+}
+
+/**
+ * 지금 시각 기준 금액 — saleEndsOn이 지나면 정가로 자동 전환
+ * - rooms: 할인 중이면 그대로, 마감 후엔 price=listPrice(정가)·listPrice 없음
+ * - badge: 마감 후엔 숨김
+ */
+export function getPricing(trip: Trip, now: number) {
+  const end = saleEndsAt(trip);
+  const saleOn = end === undefined || now <= end;
+  if (saleOn) return { saleOn, rooms: trip.rooms ?? [], badge: trip.priceBadge, totalPrice: trip.totalPrice };
+  return {
+    saleOn,
+    rooms: (trip.rooms ?? []).map((r) => ({ ...r, price: r.listPrice ?? r.price, listPrice: undefined })),
+    badge: undefined,
+    totalPrice: trip.totalPriceAfterSale ?? trip.totalPrice,
+  };
 }
 
 export function getOpenTrip(): Trip | undefined {
